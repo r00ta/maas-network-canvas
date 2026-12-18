@@ -53,7 +53,7 @@ export function Inspector({ node, model, onChange, onDelete, onSelect }: Props) 
       )}
 
       {d.kind === "rack" && <>
-        {txt("name", "Hostname", "Must match the rack controller's hostname in MAAS; the export looks up its system ID.")}
+        {txt("name", "Hostname", "Must match the rack controller's hostname in MAAS; the export looks up its system ID. Each DHCP-serving VLAN also needs an MAAS interface attached to that VLAN.")}
         {txt("description", "Notes")}
       </>}
       {d.kind === "switch" && <>
@@ -219,7 +219,7 @@ function Overview({ model, onSelect }: { model: Model; onSelect: (id: string) =>
         <li>Switch to fabric: the switch carries that fabric</li>
         <li>Fabric to VLAN, VLAN to subnet: containment</li>
         <li>Space to VLAN: puts the VLAN in the space</li>
-        <li>Rack to VLAN: rack serves MAAS DHCP there</li>
+        <li>Rack to VLAN: selects a DHCP server; its MAAS interface must already be on the VLAN</li>
         <li>VLAN to VLAN: DHCP relay, drawn from the relayed VLAN to the serving one</li>
         <li>Select an edge or node and press Delete to remove it</li>
       </ul>

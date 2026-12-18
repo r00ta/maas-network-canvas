@@ -64,12 +64,7 @@ export function ExportModal({ model, settings, setSettings, onClose }: {
             {tab === "cli" ? (
               <label>Profile <input value={settings.profile} onChange={(e) => setSettings({ ...settings, profile: e.target.value })} /></label>
             ) : (
-              <label>Provider
-                <select value={settings.provider} onChange={(e) => setSettings({ ...settings, provider: e.target.value as Settings["provider"] })}>
-                  <option value="maas/maas">maas/maas (~&gt; 1.3)</option>
-                  <option value="canonical/maas">canonical/maas (~&gt; 2.0)</option>
-                </select>
-              </label>
+              <label>Provider <span>canonical/maas (~&gt; 2.0)</span></label>
             )}
             <button className="btn" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
             <button className="btn primary" onClick={download}>Download {file}</button>

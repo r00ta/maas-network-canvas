@@ -32,7 +32,7 @@ export function generateCli(m: Model, s: Settings): string {
     "#",
     "# Prerequisites:",
     "#   maas login <profile> http://<maas>:5240/MAAS <api-key>",
-    "#   rack controllers referenced below are already registered; jq is installed",
+    "#   racks below must be registered and have interfaces on each MAAS-DHCP VLAN; jq is installed",
     "# Run against a MAAS that does not already contain these objects.",
     `#   PROFILE=${s.profile || "admin"} ./maas-network.sh`,
   );
@@ -125,9 +125,13 @@ export function generateCli(m: Model, s: Settings): string {
       if (dns.length) args.push(kv("dns_servers", dns.join(",")));
       args.push(kv("managed", d.managed), kv("allow_dns", d.allowDns), kv("allow_proxy", d.allowProxy));
       if (d.description) args.push(kv("description", d.description));
-      L.push(`${maas} subnets create ${args.join(" ")} >/dev/null`);
+      const subnetVar = name("SUBNET", d.name || d.cidr);
+      L.push(
+        `${subnetVar}=$(${maas} subnets create ${args.join(" ")} | jq -r .id)`,
+        `[ -n "$${subnetVar}" ] && [ "$${subnetVar}" != null ] || { echo "failed to create subnet ${d.cidr}" >&2; exit 1; }`,
+      );
       for (const r of d.ranges) {
-        const ra = [kv("type", r.type), kv("start_ip", r.start), kv("end_ip", r.end), kv("subnet", d.cidr.trim())];
+        const ra = [kv("type", r.type), kv("start_ip", r.start), kv("end_ip", r.end), `subnet="$${subnetVar}"`];
         if (r.comment) ra.push(kv("comment", r.comment));
         L.push(`${maas} ipranges create ${ra.join(" ")} >/dev/null`);
       }
@@ -151,6 +155,7 @@ export function generateCli(m: Model, s: Settings): string {
   const relays = vlans.filter((v) => v.relayTo && vlanVar.has(v.relayTo));
   if (relays.length) {
     step("DHCP relays");
+    L.push("# MAAS records the relay VLAN but does not run the relay; configure routers to forward DHCP to the target VLAN.");
     for (const v of relays) {
       const t = m.get.vlan.get(v.relayTo!)!;
       L.push(`# ${m.get.fabric.get(v.fabricId!)!.d.name} VID ${v.d.vid} -> ${m.get.fabric.get(t.fabricId!)!.d.name} VID ${t.d.vid}`,

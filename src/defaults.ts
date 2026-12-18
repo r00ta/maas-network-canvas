@@ -41,7 +41,7 @@ export function defaultData(kind: Kind, nodes: TopoNode[]): NodeData {
   }
 }
 
-export const DEFAULT_SETTINGS: Settings = { project: "dc1-network", profile: "admin", provider: "maas/maas" };
+export const DEFAULT_SETTINGS: Settings = { project: "dc1-network", profile: "admin", provider: "canonical/maas" };
 
 export function makeEdge(source: string, target: string, nodes: TopoNode[]): TopoEdge | null {
   const s = nodes.find((n) => n.id === source), t = nodes.find((n) => n.id === target);

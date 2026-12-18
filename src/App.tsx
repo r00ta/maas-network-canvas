@@ -21,7 +21,7 @@ function loadInitial(): Design {
     const raw = localStorage.getItem(STORAGE);
     if (raw) {
       const d = JSON.parse(raw) as Design;
-      if (d.version === 1 && Array.isArray(d.nodes)) return { ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings } };
+      if (d.version === 1 && Array.isArray(d.nodes)) return { ...d, settings: { ...DEFAULT_SETTINGS, ...d.settings, provider: DEFAULT_SETTINGS.provider } };
     }
   } catch { /* fall through to example */ }
   return { version: 1, ...exampleDesign() };
@@ -134,7 +134,7 @@ function Canvas() {
   const loadDesign = (d: { nodes: TopoNode[]; edges: TopoEdge[]; settings?: Settings }) => {
     setNodes(d.nodes);
     setEdges(d.edges);
-    if (d.settings) setSettings({ ...DEFAULT_SETTINGS, ...d.settings });
+    if (d.settings) setSettings({ ...DEFAULT_SETTINGS, ...d.settings, provider: DEFAULT_SETTINGS.provider });
     setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50);
   };
 

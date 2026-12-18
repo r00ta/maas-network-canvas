@@ -46,7 +46,7 @@ export type TopoEdge = Edge<{ kind: EdgeKind }>;
 export type Settings = {
   project: string;
   profile: string;
-  provider: "maas/maas" | "canonical/maas";
+  provider: "canonical/maas";
 };
 
 export type Design = { version: 1; settings: Settings; nodes: TopoNode[]; edges: TopoEdge[] };
